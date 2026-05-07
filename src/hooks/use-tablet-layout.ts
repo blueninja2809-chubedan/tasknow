@@ -20,7 +20,7 @@ export function useTabletLayout(): TabletLayout {
       horizontalPadding,
       contentContainer: {
         width: '100%',
-        maxWidth: isTablet ? 980 : '100%',
+        maxWidth: isTablet ? 1040 : '100%',
         alignSelf: 'center',
       },
     };

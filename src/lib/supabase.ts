@@ -1,30 +1,25 @@
-import 'react-native-url-polyfill/auto';
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createClient } from "@supabase/supabase-js";
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createClient } from '@supabase/supabase-js';
-import { Platform } from 'react-native';
+const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
+const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 
-const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
-const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '';
-export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
-
-if (!isSupabaseConfigured) {
+if (!supabaseUrl || !supabaseAnonKey) {
   console.warn(
-    'Supabase is not configured. Please set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY.',
+    "[supabase] Missing EXPO_PUBLIC_SUPABASE_URL or EXPO_PUBLIC_SUPABASE_ANON_KEY. Check your .env file."
   );
 }
 
-// Web uses localStorage, native uses AsyncStorage
-const authStorage = Platform.OS === 'web' ? globalThis.localStorage : (AsyncStorage as unknown as Storage);
-const safeSupabaseUrl = isSupabaseConfigured ? supabaseUrl : 'http://127.0.0.1:54321';
-const safeSupabaseAnonKey = isSupabaseConfigured ? supabaseAnonKey : 'missing-supabase-anon-key';
+export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
 
-export const supabase = createClient(safeSupabaseUrl, safeSupabaseAnonKey, {
+export const supabase = createClient(supabaseUrl ?? "https://invalid.local", supabaseAnonKey ?? "invalid", {
   auth: {
-    storage: authStorage,
+    storage: AsyncStorage as any,
     autoRefreshToken: true,
     persistSession: true,
-    detectSessionInUrl: Platform.OS === 'web',
+    detectSessionInUrl: false,
+  },
+  db: {
+    schema: process.env.EXPO_PUBLIC_SUPABASE_SCHEMA ?? "public",
   },
 });
-

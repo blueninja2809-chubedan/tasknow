@@ -1,5 +1,5 @@
 /**
- * Chủ đề nâu cát (warm sand) + xanh lam nhạt — spa ấm, dễ đọc.
+ * Chủ đề nâu cát (warm sand) + xanh lam nhạt — ấm, dễ đọc.
  */
 export const AppColors = {
   // Airy sand-brown + minty-blue accent (nhạt, hiện đại)

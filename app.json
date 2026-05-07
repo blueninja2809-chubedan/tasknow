@@ -1,74 +1,43 @@
 {
   "expo": {
-    "name": "Zena",
-    "slug": "massage-now",
-    "version": "1.0.2",
+    "name": "Tasknow",
+    "slug": "tasknow",
+    "scheme": "tasknow",
+    "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
-    "scheme": "massagenow",
-    "userInterfaceStyle": "automatic",
+    "icon": "./assets/images/icon.square.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/images/icon.square.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
     "ios": {
-      "icon": "./assets/images/icon.png",
-      "bundleIdentifier": "com.zena.massagenow",
-      "buildNumber": "1.0.3",
-      "supportsTablet": true,
-      "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
-      }
+      "bundleIdentifier": "com.tasknow",
+      "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E8D4C4",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "foregroundImage": "./assets/images/icon.square.png",
+        "backgroundColor": "#ffffff"
       },
+      "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.zena.massagenow",
-      "versionCode": 2
+      "package": "com.tasknow"
     },
     "web": {
-      "output": "static",
-      "favicon": "./assets/images/favicon.png",
-      "name": "Zena - Massage & Spa",
-      "shortName": "Zena",
-      "description": "Đặt lịch massage tại nhà và spa gần bạn",
-      "backgroundColor": "#FFFBFB",
-      "themeColor": "#E53935"
+      "favicon": "./assets/images/icon.square.png"
     },
     "plugins": [
-      "expo-apple-authentication",
-      "react-native-iap",
-      "expo-router",
       [
-        "expo-splash-screen",
+        "expo-image-picker",
         {
-          "backgroundColor": "#FFFFFF",
-          "android": {
-            "image": "./assets/images/splash-icon.png",
-            "imageWidth": 76
-          }
+          "photosPermission": "TaskNow cần truy cập ảnh để đặt ảnh đại diện của bạn.",
+          "cameraPermission": "TaskNow cần camera để chụp ảnh đại diện."
         }
       ],
-      [
-        "expo-notifications",
-        {
-          "icon": "./assets/images/icon.png",
-          "color": "#6B9DC8",
-          "defaultChannel": "default"
-        }
-      ]
-    ],
-    "experiments": {
-      "typedRoutes": true,
-      "reactCompiler": true
-    },
-    "extra": {
-      "router": {},
-      "eas": {
-        "projectId": "bdd49c9b-8042-4481-a7cb-cea0eeee8f8c"
-      }
-    },
-    "owner": "thienkhong21"
+      "expo-web-browser"
+    ]
   }
 }

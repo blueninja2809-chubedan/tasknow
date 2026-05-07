@@ -26,9 +26,14 @@ npm-debug.*
 yarn-debug.*
 yarn-error.*
 
-# macOS
+# macOS / IDE
 .DS_Store
+.idea/
 *.pem
+
+# local logs / Supabase CLI cache
+metro_out.txt
+supabase/.temp/
 
 # local env files
 .env

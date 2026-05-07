@@ -16,9 +16,11 @@ let Device: typeof import('expo-device') | null = null;
 let Constants: typeof import('expo-constants').default | null = null;
 
 if (Platform.OS !== 'web') {
+  /* eslint-disable @typescript-eslint/no-require-imports -- native-only optional deps */
   Notifications = require('expo-notifications');
   Device = require('expo-device');
   Constants = require('expo-constants').default;
+  /* eslint-enable @typescript-eslint/no-require-imports */
 
   // ─── Configure notification behavior (native only) ──────────────────
   Notifications!.setNotificationHandler({
@@ -309,27 +311,41 @@ export function NotificationProvider({
 
   const notificationListener = useRef<{ remove: () => void } | null>(null);
   const responseListener = useRef<{ remove: () => void } | null>(null);
+  const dbChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
 
-  // Fetch unread count from Supabase (user_id column expects auth UUID — skip bad ids to avoid query errors)
+  // Fetch unread count from Supabase app_notifications.
   const refreshUnreadCount = useCallback(async () => {
     const raw = user?.authUid ?? '';
     const userId = typeof raw === 'string' ? raw.trim() : '';
+    const city = user?.workingCity?.trim() || user?.selectedCity?.trim() || '';
     if (!userId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId)) {
       setUnreadCount(0);
       return;
     }
-    const { count, error } = await supabase
-      .from('notifications')
+
+    let query = supabase
+      .from('app_notifications')
       .select('id', { count: 'exact', head: true })
-      .eq('user_id', userId)
-      .eq('is_read', false);
+      .is('read_at', null)
+      .eq('target_user_id', userId);
+
+    if (city) {
+      const escapedCity = city.replace(/,/g, '\\,');
+      query = supabase
+        .from('app_notifications')
+        .select('id', { count: 'exact', head: true })
+        .is('read_at', null)
+        .or(`target_user_id.eq.${userId},target_city.eq.${escapedCity}`);
+    }
+
+    const { count, error } = await query;
     if (error) {
       return;
     }
     if (count != null) {
       setUnreadCount(count);
     }
-  }, [user?.authUid]);
+  }, [user?.authUid, user?.selectedCity, user?.workingCity]);
 
   // Register push token when user logs in
   useEffect(() => {
@@ -385,6 +401,40 @@ export function NotificationProvider({
   useEffect(() => {
     refreshUnreadCount();
   }, [refreshUnreadCount]);
+
+  // Realtime database notifications (works even if OS push is delayed/offline)
+  useEffect(() => {
+    const userId = user?.authUid?.trim();
+    if (!userId) return;
+
+    const channel = supabase
+      .channel(`app-notifications-${userId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'app_notifications',
+          filter: `target_user_id=eq.${userId}`,
+        },
+        (payload) => {
+          const row = payload.new as { title?: string; body?: string };
+          if (row?.title || row?.body) {
+            setBanner({ title: row.title ?? '', body: row.body ?? '' });
+          }
+          refreshUnreadCount();
+        },
+      )
+      .subscribe();
+
+    dbChannelRef.current = channel;
+    return () => {
+      if (dbChannelRef.current) {
+        void supabase.removeChannel(dbChannelRef.current);
+        dbChannelRef.current = null;
+      }
+    };
+  }, [refreshUnreadCount, user?.authUid]);
 
   return (
     <NotificationContext.Provider

@@ -1,16 +1,16 @@
 export const SERVICE_TYPES = [
   'Tất cả',
-  'Massage Dầu + Giác Hơi',
-  'Massage Đá Nóng',
-  'Massage Thái',
-  'Massage Aroma',
-  'Massage Chân',
-  'Massage Cổ Vai Gáy',
-  'Massage Dầu',
-  'Massage Không Dầu',
-  'Wax Bikini',
-  'Tắm tẩy tế bào chết toàn thân Hàn Quốc',
-  'Lấy ráy tai',
+  'Sửa chữa & Bảo trì gia đình',
+  'Điện lạnh & Thiết bị gia dụng',
+  'Lắp đặt & Thi công',
+  'Lắp ráp nội thất',
+  'Vệ sinh & Dọn dẹp',
+  'Chuyển nhà & Vận chuyển',
+  'Sân vườn & Ngoài trời',
+  'Công nghệ & IT tại nhà',
+  'Giao việc & Hỗ trợ cá nhân',
+  'Sơn sửa & Cải tạo nhà',
+  'Dịch vụ doanh nghiệp',
 ] as const;
 
 export const DEFAULT_CITY = 'Hà Nội';

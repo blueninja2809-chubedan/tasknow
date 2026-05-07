@@ -28,4 +28,3 @@ npm run web
 
 - `index.ts` registers the app root
 - `App.tsx` is the main screen component
-# tasknow

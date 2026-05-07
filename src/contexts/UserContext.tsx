@@ -8,7 +8,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 
 const AUTH_UID_KEY = 'custom_auth_uid';
 
-export type UserRole = 'customer' | 'therapist';
+export type UserRole = 'customer' | 'worker' | 'admin';
 
 export interface UserData {
   authUid?: string;
@@ -90,9 +90,12 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
           const remoteUser = await getUserProfileByUid(uid);
           if (remoteUser) {
             const userData = toUserData(remoteUser);
-            setUserState(userData);
-            // Cache for next startup
-            await AsyncStorage.setItem('cached_user_profile', JSON.stringify(remoteUser)).catch(() => {});
+            if (userData) {
+              setUserState(userData);
+              await AsyncStorage.setItem('cached_user_profile', JSON.stringify(remoteUser)).catch(() => {});
+            } else {
+              console.warn('[UserContext] Remote profile could not be parsed; keeping cached user if any.');
+            }
           } else {
             setUserState(null);
             await AsyncStorage.removeItem(AUTH_UID_KEY);
@@ -144,8 +147,11 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     const uid = user?.authUid || (await AsyncStorage.getItem(AUTH_UID_KEY));
     if (!uid) return;
     const remoteUser = await getUserProfileByUid(uid);
-    if (remoteUser) {
-      setUserState(toUserData(remoteUser));
+    if (!remoteUser) return;
+    const parsed = toUserData(remoteUser);
+    if (parsed) {
+      setUserState(parsed);
+      await AsyncStorage.setItem('cached_user_profile', JSON.stringify(remoteUser)).catch(() => {});
     }
   };
 
